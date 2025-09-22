@@ -1,45 +1,119 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Depends
+from prisma import Prisma
+from pydantic import BaseModel
+from typing import List, Optional
+import random
 
 app = FastAPI()
+db = Prisma()
+
+# -----------------------
+# 啟動 & 關閉事件
+# -----------------------
+@app.on_event("startup")
+async def startup():
+    await db.connect()
+
+@app.on_event("shutdown")
+async def shutdown():
+    await db.disconnect()
+
+# -----------------------
+# Pydantic Schemas
+# -----------------------
+class UserCreate(BaseModel):
+    email: str
+    password: str
+
+class ChecklistItemCreate(BaseModel):
+    text: str
+
+class AnswerCreate(BaseModel):
+    text: str
+
+class FeedbackCreate(BaseModel):
+    text: str
 
 # -----------------------
 # User APIs
 # -----------------------
-fake_users = [{"id": 1, "name": "Alice"}]
+@app.post("/auth/signup")
+async def signup(user: UserCreate):
+    existing = await db.user.find_unique(where={"email": user.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="User already exists")
+    new_user = await db.user.create(data={"email": user.email, "password": user.password})
+    return {"id": new_user.id, "email": new_user.email}
+
+@app.post("/auth/login")
+async def login(user: UserCreate):
+    db_user = await db.user.find_unique(where={"email": user.email})
+    if not db_user or db_user.password != user.password:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    # 這裡簡化：直接回傳假 token（正式應該用 JWT）
+    return {"token": f"fake-jwt-for-{db_user.email}"}
 
 @app.get("/users")
-def get_users():
-    return fake_users
+async def get_users():
+    users = await db.user.find_many()
+    return users
+
+# -----------------------
+# Checklist APIs
+# -----------------------
+@app.get("/checklist/{user_id}")
+async def get_checklist(user_id: int):
+    items = await db.checklistitem.find_many(where={"userId": user_id})
+    return items
+
+@app.post("/checklist/{user_id}")
+async def add_checklist_item(user_id: int, item: ChecklistItemCreate):
+    new_item = await db.checklistitem.create(
+        data={"text": item.text, "userId": user_id}
+    )
+    return new_item
+
+@app.delete("/checklist/{item_id}")
+async def delete_checklist_item(item_id: int):
+    deleted = await db.checklistitem.delete(where={"id": item_id})
+    return {"deleted": deleted.id}
 
 # -----------------------
 # Question APIs
 # -----------------------
-fake_questions = [
-    {"id": 1, "text": "Why do you want to study medicine?"},
-    {"id": 2, "text": "Tell me about a time you solved a problem."}
-]
-
 @app.get("/questions")
-def get_questions():
-    return fake_questions
+async def get_questions():
+    questions = await db.question.find_many()
+    return questions
 
 @app.get("/questions/{id}")
-def get_question(id: int):
-    return next((q for q in fake_questions if q["id"] == id), {"error": "Not found"})
+async def get_question(id: int):
+    q = await db.question.find_unique(where={"id": id})
+    if not q:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return q
+
+@app.get("/questions/random")
+async def get_random_question():
+    questions = await db.question.find_many()
+    if not questions:
+        raise HTTPException(status_code=404, detail="No questions available")
+    return random.choice(questions)
 
 # -----------------------
 # Answer APIs
 # -----------------------
 @app.post("/answers")
-def submit_answer(answer: dict):
-    return {"status": "saved", "answer": answer}
+async def submit_answer(answer: AnswerCreate):
+    # TODO: 之後可以把答案存到 DB
+    return {"status": "saved", "answer": answer.text}
 
 # -----------------------
 # Feedback APIs
 # -----------------------
 @app.post("/feedback")
-def give_feedback(answer: dict):
-    text = answer.get("text", "")
+async def give_feedback(answer: FeedbackCreate):
+    text = answer.text
     if "help" in text.lower():
         return {"feedback": "Good start, but add more details."}
     return {"feedback": "Nice answer!"}
