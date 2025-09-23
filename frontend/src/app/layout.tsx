@@ -2,6 +2,7 @@
 import Header from '@/components/Header';
 import './globals.css';
 import { usePathname } from 'next/navigation';
+import { Toaster } from 'react-hot-toast';
 
 export default function RootLayout({
 	children,
@@ -17,6 +18,7 @@ export default function RootLayout({
 			<body>
 				{!shouldHideHeader && <Header />}
 				<main>{children}</main>
+				<Toaster position="top-right" />
 			</body>
 		</html>
 	);

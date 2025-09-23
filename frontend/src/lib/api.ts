@@ -10,11 +10,48 @@ async function request(path: string, options: RequestInit = {}) {
 }
 
 // Auth
-export const signup = (data: { account: string; password: string }) =>
-	request('/auth/signup', { method: 'POST', body: JSON.stringify(data) });
+export async function signup({
+	account,
+	password,
+}: {
+	account: string;
+	password: string;
+}) {
+	const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ account, password }),
+	});
 
-export const login = (data: { account: string; password: string }) =>
-	request('/auth/login', { method: 'POST', body: JSON.stringify(data) });
+	if (!res.ok) {
+		const error = await res.json();
+		throw new Error(error.detail ?? 'Unknown error');
+	}
+
+	return res.json();
+}
+
+export async function login({
+	account,
+	password,
+}: {
+	account: string;
+	password: string;
+}) {
+	const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ account, password }),
+	});
+
+	if (!res.ok) {
+		const error = await res.json();
+		// 統一拋出標準 Error
+		throw new Error(error.detail ?? 'Unknown error');
+	}
+
+	return res.json();
+}
 
 // Checklist
 export const getChecklist = (userId: number) => request(`/checklist/${userId}`);

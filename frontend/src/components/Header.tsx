@@ -4,9 +4,19 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FaSignOutAlt, FaEdit, FaCheck, FaChartBar } from 'react-icons/fa';
 import Cookies from 'js-cookie';
+import { useEffect, useState } from 'react';
 
 export default function Header() {
 	const router = useRouter();
+	const [loggedIn, setLoggedIn] = useState(false);
+
+	useEffect(() => {
+		const token = localStorage.getItem('token');
+		setLoggedIn(!!token); // 有 token 才顯示 header
+	}, []);
+
+	if (!loggedIn) return null; // 未登入 → 不顯示 Header
+
 	type FeatureMenu = {
 		label: string;
 		href: string;

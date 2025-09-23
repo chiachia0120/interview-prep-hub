@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signup } from '@/lib/api';
+import { notification } from '@/services/notification';
 
 export default function RegisterPage() {
 	const router = useRouter();
@@ -16,13 +17,13 @@ export default function RegisterPage() {
 
 		try {
 			await signup({ account, password });
-			alert('Register success! Please login.');
+			notification.success('Register success', 'Please login.');
 			router.push('/login');
 		} catch (err) {
 			if (err instanceof Error) {
-				alert(err.message);
+				notification.error('Register failed', err.message);
 			} else {
-				alert('Register failed');
+				notification.error('Register failed', 'Unknown error');
 			}
 		} finally {
 			setLoading(false);

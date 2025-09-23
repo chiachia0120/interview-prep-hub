@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { login } from '@/lib/api';
+import Loading from '@/components/Loading';
+import { notification } from '@/services/notification';
 
 export default function LoginPage() {
 	const router = useRouter();
@@ -21,13 +23,19 @@ export default function LoginPage() {
 			localStorage.setItem('account', data.account);
 			localStorage.setItem('userId', data.id.toString());
 			Cookies.set('token', data.token, { expires: 1 });
-			router.push('/dashboard');
+			router.push('/checklist');
 		} catch (err) {
 			console.error(err);
-			alert('Login failed - server error');
+			const message =
+				err instanceof Error ? err.message : 'Login failed - server error';
+			notification.error('Login failed', message);
 		} finally {
 			setLoading(false);
 		}
+	}
+
+	if (loading) {
+		return <Loading />;
 	}
 
 	return (
