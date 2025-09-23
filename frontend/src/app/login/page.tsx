@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
+import { login } from '@/lib/api';
 
 export default function LoginPage() {
 	const router = useRouter();
@@ -15,23 +16,11 @@ export default function LoginPage() {
 		setLoading(true);
 
 		try {
-			const res = await fetch('http://localhost:8000/auth/login', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ email: account, password }),
-			});
-
-			if (!res.ok) {
-				const err = await res.json();
-				alert(err.detail || 'Login failed');
-				return;
-			}
-
-			const data = await res.json();
-			localStorage.setItem('token', data.token); // 儲存 token
-			localStorage.setItem('email', account);
-			localStorage.setItem('userId', data.id);
-			Cookies.set('token', data.token, { expires: 1 }); // 儲存 token 到 cookie
+			const data = await login({ account, password });
+			localStorage.setItem('token', data.token);
+			localStorage.setItem('account', data.account);
+			localStorage.setItem('userId', data.id.toString());
+			Cookies.set('token', data.token, { expires: 1 });
 			router.push('/dashboard');
 		} catch (err) {
 			console.error(err);

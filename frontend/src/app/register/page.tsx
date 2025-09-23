@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { signup } from '@/lib/api';
 
 export default function RegisterPage() {
 	const router = useRouter();
-	const [email, setEmail] = useState('');
+	const [account, setAccount] = useState('');
 	const [password, setPassword] = useState('');
 	const [loading, setLoading] = useState(false);
 
@@ -14,23 +15,15 @@ export default function RegisterPage() {
 		setLoading(true);
 
 		try {
-			const res = await fetch('http://localhost:8000/auth/signup', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ email, password }),
-			});
-
-			if (!res.ok) {
-				const err = await res.json();
-				alert(err.detail || 'Register failed');
-				return;
-			}
-
+			await signup({ account, password });
 			alert('Register success! Please login.');
 			router.push('/login');
 		} catch (err) {
-			console.error(err);
-			alert('Register failed - server error');
+			if (err instanceof Error) {
+				alert(err.message);
+			} else {
+				alert('Register failed');
+			}
 		} finally {
 			setLoading(false);
 		}
@@ -45,10 +38,10 @@ export default function RegisterPage() {
 				<h1 className="text-2xl font-bold mb-4">Register</h1>
 
 				<input
-					type="email"
-					placeholder="Email"
-					value={email}
-					onChange={(e) => setEmail(e.target.value)}
+					type="account"
+					placeholder="Account"
+					value={account}
+					onChange={(e) => setAccount(e.target.value)}
 					className="w-full border p-2 mb-3 rounded"
 					required
 				/>

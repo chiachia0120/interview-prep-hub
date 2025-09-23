@@ -10,10 +10,10 @@ async function request(path: string, options: RequestInit = {}) {
 }
 
 // Auth
-export const signup = (data: { email: string; password: string }) =>
+export const signup = (data: { account: string; password: string }) =>
 	request('/auth/signup', { method: 'POST', body: JSON.stringify(data) });
 
-export const login = (data: { email: string; password: string }) =>
+export const login = (data: { account: string; password: string }) =>
 	request('/auth/login', { method: 'POST', body: JSON.stringify(data) });
 
 // Checklist

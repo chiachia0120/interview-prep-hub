@@ -34,7 +34,7 @@ async def shutdown():
 # Pydantic Schemas
 # -----------------------
 class UserCreate(BaseModel):
-    email: str
+    account: str
     password: str
 
 class ChecklistItemCreate(BaseModel):
@@ -51,24 +51,24 @@ class FeedbackCreate(BaseModel):
 # -----------------------
 @app.post("/auth/signup")
 async def signup(user: UserCreate):
-    existing = await db.user.find_unique(where={"email": user.email})
+    existing = await db.user.find_unique(where={"account": user.account})
     if existing:
         raise HTTPException(status_code=400, detail="User already exists")
-    new_user = await db.user.create(data={"email": user.email, "password": user.password})
-    return {"id": new_user.id, "email": new_user.email}
+    new_user = await db.user.create(data={"account": user.account, "password": user.password})
+    return {"id": new_user.id, "account": new_user.account}
 
 @app.post("/auth/login")
 async def login(user: UserCreate):
-    db_user = await db.user.find_unique(where={"email": user.email})
+    db_user = await db.user.find_unique(where={"account": user.account})
     if not db_user:
         raise HTTPException(status_code=404, detail="User not found")
     if db_user.password != user.password:
         raise HTTPException(status_code=401, detail="Wrong password")
     # 這裡簡化：直接回傳假 token（正式應該用 JWT）
     return {
-        "token": f"fake-jwt-for-{db_user.email}",
+        "token": f"fake-jwt-for-{db_user.account}",
         "id": db_user.id,
-        "email": db_user.email
+        "account": db_user.account
     }
 
 @app.get("/users")
