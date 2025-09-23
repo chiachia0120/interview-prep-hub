@@ -72,7 +72,7 @@ export default function ChecklistPage() {
 
 	return (
 		<div className="flex flex-col items-center min-h-screen p-6 bg-gray-50">
-			<h1 className="text-2xl font-bold mb-6">Checklist ✅</h1>
+			<h1 className="text-2xl font-bold mb-6">Checklist</h1>
 
 			{/* 新增表單 */}
 			<form

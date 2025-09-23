@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { FaSignOutAlt, FaEdit, FaCheck, FaChartBar } from 'react-icons/fa';
+import { FaSignOutAlt, FaEdit } from 'react-icons/fa';
 import Cookies from 'js-cookie';
 import { useEffect, useState } from 'react';
 
@@ -24,9 +24,9 @@ export default function Header() {
 	};
 
 	const featureMenuList: FeatureMenu[] = [
-		{ label: 'Dashboard', icon: <FaChartBar />, href: '/dashboard' },
+		// { label: 'Dashboard', icon: <FaChartBar />, href: '/dashboard' },
 		{ label: 'Checklist', icon: <FaEdit />, href: '/checklist' },
-		{ label: 'Questions', icon: <FaCheck />, href: '/questions' },
+		// { label: 'Questions', icon: <FaCheck />, href: '/questions' },
 	];
 
 	function handleLogout() {
@@ -59,7 +59,7 @@ export default function Header() {
 					</ul>
 				</div>
 				{/* 右側選單 */}
-				<div className="hidden sm:flex items-center gap-6 text-sm">
+				<div className="sm:flex items-center gap-6 text-sm">
 					<button
 						onClick={handleLogout}
 						className="flex items-center text-gray-700 hover:text-gray-500 cursor-pointer"

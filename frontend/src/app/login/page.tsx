@@ -23,6 +23,7 @@ export default function LoginPage() {
 			localStorage.setItem('account', data.account);
 			localStorage.setItem('userId', data.id.toString());
 			Cookies.set('token', data.token, { expires: 1 });
+			notification.success('Login successful', 'Welcome!');
 			router.push('/checklist');
 		} catch (err) {
 			console.error(err);
