@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FaSignOutAlt, FaEdit, FaCheck, FaChartBar } from 'react-icons/fa';
+import Cookies from 'js-cookie';
 
 export default function Header() {
 	const router = useRouter();
@@ -22,6 +23,7 @@ export default function Header() {
 		// 清除 token
 		localStorage.removeItem('token');
 		localStorage.removeItem('email');
+		Cookies.remove('token');
 
 		// 導回 login
 		router.push('/login');

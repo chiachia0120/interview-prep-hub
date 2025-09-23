@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 export default function LoginPage() {
 	const router = useRouter();
@@ -29,6 +30,8 @@ export default function LoginPage() {
 			const data = await res.json();
 			localStorage.setItem('token', data.token); // 儲存 token
 			localStorage.setItem('email', account);
+			localStorage.setItem('userId', data.id);
+			Cookies.set('token', data.token, { expires: 1 }); // 儲存 token 到 cookie
 			router.push('/dashboard');
 		} catch (err) {
 			console.error(err);
@@ -47,8 +50,8 @@ export default function LoginPage() {
 				<h1 className="text-2xl font-bold mb-4">Login</h1>
 
 				<input
-					type="email"
-					placeholder="Email"
+					type="text"
+					placeholder="account"
 					value={account}
 					onChange={(e) => setAccount(e.target.value)}
 					className="w-full border p-2 mb-3 rounded"

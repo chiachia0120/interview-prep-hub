@@ -1,35 +1,48 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-function apiUrl(path: string) {
-	return `${API_URL}${path}`;
-}
-
-export async function getChecklist(userId: number) {
-	const res = await fetch(apiUrl(`/checklist/${userId}`));
+async function request(path: string, options: RequestInit = {}) {
+	const res = await fetch(`${API_URL}${path}`, {
+		headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+		...options,
+	});
+	if (!res.ok) throw new Error(await res.text());
 	return res.json();
 }
 
-export async function addChecklistItem(userId: number, text: string) {
-	const res = await fetch(apiUrl(`/checklist/${userId}`), {
+// Auth
+export const signup = (data: { email: string; password: string }) =>
+	request('/auth/signup', { method: 'POST', body: JSON.stringify(data) });
+
+export const login = (data: { email: string; password: string }) =>
+	request('/auth/login', { method: 'POST', body: JSON.stringify(data) });
+
+// Checklist
+export const getChecklist = (userId: number) => request(`/checklist/${userId}`);
+
+export const addChecklistItem = (userId: number, text: string) =>
+	request(`/checklist/${userId}`, {
 		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ text }),
 	});
-	return res.json();
-}
 
-export async function updateChecklistItem(itemId: number, text: string) {
-	const res = await fetch(apiUrl(`/checklist/${itemId}`), {
+export const deleteChecklistItem = (itemId: number) =>
+	request(`/checklist/${itemId}`, { method: 'DELETE' });
+
+export const updateChecklistItem = (itemId: number, text: string) =>
+	request(`/checklist/${itemId}`, {
 		method: 'PUT',
-		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ text }),
 	});
-	return res.json();
-}
 
-export async function deleteChecklistItem(itemId: number) {
-	const res = await fetch(apiUrl(`/checklist/${itemId}`), {
-		method: 'DELETE',
-	});
-	return res.json();
-}
+// Questions
+export const getQuestions = () => request('/questions');
+export const getQuestion = (id: number) => request(`/questions/${id}`);
+export const getRandomQuestion = () => request('/questions/random');
+
+// Answers
+export const submitAnswer = (text: string) =>
+	request('/answers', { method: 'POST', body: JSON.stringify({ text }) });
+
+// Feedback
+export const giveFeedback = (text: string) =>
+	request('/feedback', { method: 'POST', body: JSON.stringify({ text }) });
