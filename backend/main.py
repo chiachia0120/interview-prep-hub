@@ -3,9 +3,19 @@ from prisma import Prisma
 from pydantic import BaseModel
 from typing import List, Optional
 import random
+from fastapi.middleware.cors import CORSMiddleware
+
 
 app = FastAPI()
 db = Prisma()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # -----------------------
 # 啟動 & 關閉事件
@@ -48,8 +58,10 @@ async def signup(user: UserCreate):
 @app.post("/auth/login")
 async def login(user: UserCreate):
     db_user = await db.user.find_unique(where={"email": user.email})
-    if not db_user or db_user.password != user.password:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if db_user.password != user.password:
+        raise HTTPException(status_code=401, detail="Wrong password")
     # 這裡簡化：直接回傳假 token（正式應該用 JWT）
     return {"token": f"fake-jwt-for-{db_user.email}"}
 
@@ -117,3 +129,8 @@ async def give_feedback(answer: FeedbackCreate):
     if "help" in text.lower():
         return {"feedback": "Good start, but add more details."}
     return {"feedback": "Nice answer!"}
+
+@app.get("/")
+async def root():
+    return {"message": "Backend is running"}
+

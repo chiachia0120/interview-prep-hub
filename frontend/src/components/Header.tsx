@@ -1,17 +1,11 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useState } from 'react';
-import {
-	FaBars,
-	FaSignOutAlt,
-	FaEdit,
-	FaCheck,
-	FaChartBar,
-} from 'react-icons/fa';
+import { FaSignOutAlt, FaEdit, FaCheck, FaChartBar } from 'react-icons/fa';
 
 export default function Header() {
-	const [menuOpen, setMenuOpen] = useState(false);
+	const router = useRouter();
 	type FeatureMenu = {
 		label: string;
 		href: string;
@@ -23,6 +17,15 @@ export default function Header() {
 		{ label: 'Checklist', icon: <FaEdit />, href: '/checklist' },
 		{ label: 'Questions', icon: <FaCheck />, href: '/questions' },
 	];
+
+	function handleLogout() {
+		// 清除 token
+		localStorage.removeItem('token');
+		localStorage.removeItem('email');
+
+		// 導回 login
+		router.push('/login');
+	}
 
 	return (
 		<div>
@@ -45,14 +48,15 @@ export default function Header() {
 				</div>
 				{/* 右側選單 */}
 				<div className="hidden sm:flex items-center gap-6 text-sm">
-					<button className="flex items-center text-gray-700 hover:text-gray-500 cursor-pointer">
+					<button
+						onClick={handleLogout}
+						className="flex items-center text-gray-700 hover:text-gray-500 cursor-pointer"
+					>
 						<FaSignOutAlt className="mr-1" />
 						Log out
 					</button>
 				</div>
 			</div>
-
-			{/* 第二層 Menu */}
 		</div>
 	);
 }
